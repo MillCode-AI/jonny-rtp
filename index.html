@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jonny RTP">
+<meta name="theme-color" content="#0e2a47">
+<title>Jonny — Return to Play</title>
+<style>
+  :root{
+    --navy:#0e2a47; --navy2:#16395f; --ink:#13202e; --mut:#5d6b78;
+    --line:#e3e8ee; --bg:#eef1f5; --card:#ffffff;
+    --amber:#e08a1e; --amberbg:#fdf3e3; --amberln:#f0d9b0;
+    --green:#1f9d57; --greenbg:#e9f7ee; --greenln:#bfe6cd;
+    --red:#c5402f; --redbg:#fdeceb;
+    --blue:#2f6fb0; --bluebg:#eaf2fa;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    font-size:16px; line-height:1.4;
+    padding-bottom:48px;
+  }
+  /* Header */
+  header{
+    background:linear-gradient(160deg,var(--navy),var(--navy2));
+    color:#fff; padding:calc(env(safe-area-inset-top) + 18px) 18px 16px;
+    position:sticky; top:0; z-index:20;
+    box-shadow:0 2px 12px rgba(14,42,71,.18);
+  }
+  .eyebrow{font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:#9fc0e0; font-weight:700; margin:0 0 3px;}
+  h1{font-size:21px; margin:0; font-weight:800; letter-spacing:-.3px;}
+  .countdown{font-size:13px; color:#cfe0f0; margin-top:3px;}
+  .countdown b{color:#fff;}
+  .bar{height:7px; background:rgba(255,255,255,.18); border-radius:4px; margin-top:11px; overflow:hidden;}
+  .bar > i{display:block; height:100%; width:0; background:var(--green); border-radius:4px; transition:width .4s ease;}
+  .barlabel{font-size:11px; color:#cfe0f0; margin-top:5px; display:flex; justify-content:space-between;}
+  /* Section labels */
+  .sec{font-size:12px; letter-spacing:1px; text-transform:uppercase; font-weight:800; color:var(--mut);
+       margin:20px 16px 8px; display:flex; align-items:center; gap:8px;}
+  .sec::after{content:""; flex:1; height:1px; background:var(--line);}
+  /* Cards */
+  .wrap{padding:0 12px;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-left:5px solid var(--amber);
+    border-radius:14px; padding:13px 14px; margin:0 0 10px;
+    box-shadow:0 1px 2px rgba(20,40,60,.04);
+  }
+  .card.contact{border-left-color:var(--green);}
+  .card.gate{border-left-color:var(--blue);}
+  .card.today{box-shadow:0 0 0 2px var(--navy), 0 4px 16px rgba(14,42,71,.18);}
+  .crow{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:5px;}
+  .date{font-weight:800; font-size:15px;}
+  .dnum{font-size:12px; font-weight:700; color:#fff; background:var(--navy); border-radius:20px; padding:1px 9px;}
+  .tag{font-size:11px; font-weight:700; padding:1px 8px; border-radius:20px;}
+  .tag.amber{background:var(--amberbg); color:var(--amber); border:1px solid var(--amberln);}
+  .tag.green{background:var(--greenbg); color:var(--green); border:1px solid var(--greenln);}
+  .tag.blue{background:var(--bluebg); color:var(--blue);}
+  .tag.squad{background:#eef0f4; color:#445; }
+  .todaypill{font-size:10px; font-weight:800; letter-spacing:.5px; color:#fff; background:var(--navy); padding:2px 7px; border-radius:20px; text-transform:uppercase;}
+  .body{font-size:14.5px; color:#243140; margin:2px 0 11px;}
+  .body b{color:var(--navy);}
+  .hl{background:#fff2d6; padding:0 2px; border-radius:3px;}
+  /* Controls */
+  .done{
+    width:100%; border:1.5px solid var(--green); background:#fff; color:var(--green);
+    font-weight:800; font-size:15px; padding:11px; border-radius:11px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px; font-family:inherit;
+  }
+  .done.on{background:var(--green); color:#fff;}
+  .done .box{width:18px; height:18px; border:2px solid currentColor; border-radius:5px; display:inline-flex; align-items:center; justify-content:center; font-size:13px;}
+  .sympwrap{margin-top:10px; display:flex; align-items:center; gap:8px; font-size:13.5px;}
+  .sympwrap span{font-weight:700; color:var(--ink);}
+  .seg{display:inline-flex; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; margin-left:auto;}
+  .seg button{font-family:inherit; border:0; background:#fff; padding:7px 16px; font-size:14px; font-weight:800; color:var(--mut); cursor:pointer;}
+  .seg button.no.on{background:var(--green); color:#fff;}
+  .seg button.yes.on{background:var(--red); color:#fff;}
+  .seg button + button{border-left:1.5px solid var(--line);}
+  .note{width:100%; margin-top:9px; border:1.5px solid var(--line); border-radius:10px; padding:9px 11px;
+        font-family:inherit; font-size:15px; color:var(--ink); background:#fbfcfd; resize:vertical; min-height:0; height:40px;}
+  .note:focus{outline:none; border-color:var(--blue);}
+  .flare{font-size:11.5px; color:var(--red); font-weight:700; margin-top:9px; display:none;}
+  .flare.show{display:block;}
+  /* Back end + games */
+  .game{background:linear-gradient(160deg,#0e2a47,#1c4b7a); color:#fff; border-left:5px solid var(--green);}
+  .game .date,.game .body{color:#fff;}
+  .game .body b{color:#bfe6cd;}
+  /* Rules */
+  .rule{background:var(--redbg); border-left:4px solid var(--red); border-radius:10px; padding:11px 13px; margin:0 12px 10px; font-size:13.5px;}
+  .rule b{color:var(--red);}
+  .info{background:var(--bluebg); border-left:4px solid var(--blue); border-radius:10px; padding:11px 13px; margin:0 12px 10px; font-size:13px; color:#274;}
+  .info b{color:var(--blue);}
+  .reset{display:block; margin:18px auto 8px; background:none; border:1.5px solid var(--line); color:var(--mut);
+         font-family:inherit; font-size:13px; font-weight:700; padding:9px 18px; border-radius:10px; cursor:pointer;}
+  .foot{font-size:11px; color:#8a97a3; padding:6px 18px 0; line-height:1.5;}
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Return to Play · Concussion 20 Jun</p>
+  <h1>Jonny Millar</h1>
+  <div class="countdown" id="countdown">Clearance: Fri 11 Jul · Game 1 v WA: Tue 14 Jul</div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="barlabel"><span id="progresstxt">0 of 14 days done</span><span>Max HR 204</span></div>
+</header>
+
+<div class="info">
+  <b>How to use:</b> Tap <b>Mark done</b> when you finish each day. Set <b>Symptoms Y/N</b> every day and add a note. Your ticks save on this phone. The symptom log is what gets you cleared, so fill it in daily.
+</div>
+
+<div class="sec">No contact · Day 8 to clearance</div>
+<div class="wrap" id="planlist"></div>
+
+<div class="sec">After clearance</div>
+<div class="wrap" id="backlist"></div>
+
+<div class="sec">Two rules that beat the schedule</div>
+<div class="rule"><b>1. Symptoms win.</b> Any symptom during or within 1 hour after a session: stop, log it, redo the day before. Don't push on. One symptom ignored can cost the whole carnival.</div>
+<div class="rule"><b>2. No contact until Day 21.</b> Running, kicking, marking on your own — yes. Any tackle, bump or contest — no, no matter how good you feel. First contact is the cleared session on 12 Jul.</div>
+
+<button class="reset" id="reset">Reset all ticks</button>
+<p class="foot">Training schedule built from AIS (Community/Youth) and MPCC return-to-sport frameworks and Dr Munro's letter. This is not medical clearance — Dr Lauren decides on 11 Jul. Symptom-free is not the same as recovered: repeat SWAY must be near baseline first.</p>
+
+<script>
+/* ---------- data ---------- */
+const PLAN = [
+  {id:"d8",  date:"Sun 28 Jun", day:8,  tag:"MPCC 4", cls:"", squad:false,
+   body:"<b>Aerobic base.</b> 20–25 min run @ 70–80% HR (143–163 bpm), flat. 10 min mobility — hips, ankles, back. No ball. <span class='hl'>Start your symptom diary today.</span>"},
+  {id:"d9",  date:"Mon 29 Jun", day:9,  tag:"MPCC 5", cls:"", squad:false,
+   body:"<b>Intervals + gym.</b> 6×1 min hard (~90% HR) / 90 sec walk. Barbell: squat, RDL, bench, row 3×8 @ 75%. KB suitcase carry 4×30 m. 10 min ball work, both feet. <b>Breathe through every rep, no straining.</b>"},
+  {id:"d10", date:"Tue 30 Jun", day:10, tag:"MPCC 5", cls:"", squad:false,
+   body:"<b>Reactive + change of direction.</b> 4× figure-8, 4× T-drill, 4× 5-10-5 shuttle. Dual-task: kick/handball on the move + call colours, 10 min. 15 min run @ 75%. <span class='hl'>14-day clock starts here — stay symptom-free from now.</span>"},
+  {id:"d11", date:"Wed 1 Jul", day:11, tag:"VIC METRO 2h", cls:"", squad:true,
+   body:"<b>Squad training — NON-CONTACT, bib on.</b> Warm-up + running. Kicking, handball, uncontested marking, lane work, game-sense (no opposition pressure). <b>No tackling, bumps, contested marks, packs.</b> Symptom check straight after."},
+  {id:"d12", date:"Thu 2 Jul", day:12, tag:"Recover", cls:"", squad:false,
+   body:"<b>Easy.</b> 30 min light jog or bike @ 60–65% HR + stretch. 10 min easy skills. Optional KB swings 3×15. Check you came through the squad session clean."},
+  {id:"d13", date:"Fri 3 Jul", day:13, tag:"MPCC 5→6", cls:"", squad:false,
+   body:"<b>High-intensity non-contact.</b> 8×100 m @ 85–90%, walk back. 20 min sport-specific: lead-and-mark, kicking on the run, goal-kicking routine. Optional light core/KB."},
+  {id:"d14", date:"Sat 4 Jul", day:14, tag:"MPCC 6 −contact", cls:"", squad:false,
+   body:"<b>Near-full conditioning.</b> 6×200 m @ match tempo, 60 sec rest. 25 min skills at speed: handball chains, kicking targets, evasion through cones. RPE 7–8."},
+  {id:"d15", date:"Sun 5 Jul", day:15, tag:"Recover", cls:"", squad:false,
+   body:"<b>Easy + first sauna test.</b> 40 min easy bike/walk + mobility. Light kick optional. <b>Sauna: 10 min moderate, hydrated</b> — get out at the first hint of headache or dizziness and log it."},
+  {id:"d16", date:"Mon 6 Jul", day:16, tag:"MPCC 6 −contact", cls:"", squad:false,
+   body:"<b>Full intensity minus contact.</b> Long warm-up, 20 min game-movement drills, 6×1 min @ 90% HR. Full barbell: squat 4×6, deadlift 4×5, bench 4×6, row 4×8, KB swing 3×20. Multi-directional ball work."},
+  {id:"d17", date:"Tue 7 Jul", day:17, tag:"De-load", cls:"", squad:false,
+   body:"<b>Short.</b> 30 min @ 70% HR + skills. Optional short sauna 10–15 min if Sunday was clean. Keep it light before the squad session tomorrow."},
+  {id:"d18", date:"Wed 8 Jul", day:18, tag:"VIC METRO 2h", cls:"", squad:true,
+   body:"<b>Squad training — NON-CONTACT, bib on.</b> Same rules as 1 Jul. Run everything, full skill involvement, no opposition contact. Last big squad session before clearance. Symptom check after."},
+  {id:"d19", date:"Thu 9 Jul", day:19, tag:"Scotch + SWAY", cls:"gate", squad:false,
+   body:"<b>Scotch skills 10:00–11:45 + repeat SWAY.</b> Non-contact: kicking, uncontested marking, lane drills, game-sense. <span class='hl'>Do the SWAY test — reaction time needs to be back near 234 ms.</span> Test fresh, not straight off the session."},
+  {id:"d20", date:"Fri 10 Jul", day:20, tag:"Taper", cls:"", squad:false,
+   body:"<b>Light.</b> 20 min easy run + light skills + mobility. Fresh legs, clear head. <b>No sauna.</b> Nothing that could trigger a symptom the day before assessment."},
+  {id:"d21", date:"Fri 11 Jul", day:21, tag:"Clearance", cls:"gate", squad:false,
+   body:"<b>Dr Lauren assessment + SWAY. Clearance decision.</b> No training. Your 14-day symptom-free window finishes today."}
+];
+
+const BACK = [
+  {id:"b12", date:"Sat 12 Jul", day:22, tag:"Full contact", cls:"contact", game:false,
+   body:"<b>Full-contact training</b> (Melbourne). First contact since the injury — only if cleared yesterday."},
+  {id:"b13", date:"Sun 13 Jul", day:23, tag:"Travel + sim", cls:"contact", game:false,
+   body:"Fly to Gold Coast (depart 8:30am). <b>Confirmation session as set by medical + coaches.</b> To count as competition simulation it must be opposed, match-intensity — not just a captains run."},
+  {id:"b14", date:"Tue 14 Jul", day:24, tag:"GAME 1 v WA", cls:"contact", game:true,
+   body:"<b>Game 1 v WA</b> · People's First Stadium · 12:30pm. Your return to competition."},
+  {id:"b17", date:"Fri 17 Jul", day:27, tag:"GAME 2 v SA", cls:"contact", game:true,
+   body:"<b>Game 2 v SA</b> · Southport · 9:30am."}
+];
+
+/* ---------- storage (graceful fallback) ---------- */
+const KEY="jonny_rtp_v1";
+let mem={};
+function load(){ try{ const r=localStorage.getItem(KEY); mem = r?JSON.parse(r):{}; }catch(e){ mem={}; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+function st(id){ if(!mem[id]) mem[id]={done:false,symp:null,note:""}; return mem[id]; }
+load();
+
+/* ---------- today match ---------- */
+const DATE_MAP={ d8:"2026-06-28",d9:"2026-06-29",d10:"2026-06-30",d11:"2026-07-01",d12:"2026-07-02",
+  d13:"2026-07-03",d14:"2026-07-04",d15:"2026-07-05",d16:"2026-07-06",d17:"2026-07-07",d18:"2026-07-08",
+  d19:"2026-07-09",d20:"2026-07-10",d21:"2026-07-11",b12:"2026-07-12",b13:"2026-07-13",b14:"2026-07-14",b17:"2026-07-17" };
+function todayISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+/* ---------- render ---------- */
+function card(item){
+  const s=st(item.id);
+  const tagClass = item.cls==="contact" ? "green" : item.cls==="gate" ? "blue" : "amber";
+  const cardCls = (item.cls?item.cls+" ":"") + (item.game?"game ":"") + (DATE_MAP[item.id]===todayISO()?"today":"");
+  const el=document.createElement("div");
+  el.className="card "+cardCls;
+  el.innerHTML=`
+    <div class="crow">
+      <span class="date">${item.date}</span>
+      <span class="dnum">Day ${item.day}</span>
+      <span class="tag ${tagClass}">${item.tag}</span>
+      ${item.squad?'<span class="tag squad">squad</span>':''}
+      ${DATE_MAP[item.id]===todayISO()?'<span class="todaypill">Today</span>':''}
+    </div>
+    <div class="body">${item.body}</div>
+    <button class="done ${s.done?'on':''}" data-act="done"><span class="box">${s.done?'✓':''}</span>${s.done?'Done':'Mark done'}</button>
+    <div class="sympwrap">
+      <span>Symptoms today?</span>
+      <div class="seg">
+        <button class="no ${s.symp==='no'?'on':''}" data-act="no">No</button>
+        <button class="yes ${s.symp==='yes'?'on':''}" data-act="yes">Yes</button>
+      </div>
+    </div>
+    <div class="flare ${s.symp==='yes'?'show':''}">Symptom logged. Stop, rest, redo the day before. Tell your parent and Dr Munro.</div>
+    <textarea class="note" data-act="note" placeholder="Notes (how it felt, HR, sleep…)">${s.note||""}</textarea>
+  `;
+  el.addEventListener("click",ev=>{
+    const a=ev.target.closest("[data-act]"); if(!a) return;
+    const act=a.dataset.act; const cur=st(item.id);
+    if(act==="done"){ cur.done=!cur.done; }
+    else if(act==="no"){ cur.symp = cur.symp==='no'?null:'no'; }
+    else if(act==="yes"){ cur.symp = cur.symp==='yes'?null:'yes'; }
+    else return;
+    save(); rerender();
+  });
+  el.querySelector(".note").addEventListener("input",e=>{ st(item.id).note=e.target.value; save(); updateProgress(); });
+  return el;
+}
+
+function rerender(){
+  const pl=document.getElementById("planlist"); pl.innerHTML="";
+  PLAN.forEach(i=>pl.appendChild(card(i)));
+  const bl=document.getElementById("backlist"); bl.innerHTML="";
+  BACK.forEach(i=>bl.appendChild(card(i)));
+  updateProgress();
+}
+function updateProgress(){
+  const done=PLAN.filter(i=>st(i.id).done).length;
+  document.getElementById("progresstxt").textContent=done+" of "+PLAN.length+" days done";
+  document.getElementById("barfill").style.width=(done/PLAN.length*100)+"%";
+}
+document.getElementById("reset").addEventListener("click",()=>{
+  if(confirm("Clear all ticks, symptom marks and notes?")){ mem={}; save(); rerender(); }
+});
+
+rerender();
+</script>
+</body>
+</html>
